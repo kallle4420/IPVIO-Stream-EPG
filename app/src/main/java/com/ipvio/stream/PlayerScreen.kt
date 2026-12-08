@@ -164,11 +164,14 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             .setWakeMode(C.WAKE_MODE_NETWORK)
             // "tap://" = live buffer on the device (rewind, recording), everything else as before
             .setMediaSourceFactory(
-                // MKV files without a Cues index stay seekable (#10, see CuelessMkvExtractor)
-                DefaultMediaSourceFactory(ctx, CuelessMkvExtractor.Factory())
-                    .setDataSourceFactory(TapAwareDataSource.Factory(DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http)))))
+                // T-152: HLS whose live channels have no IDR frames (open GOP) only starts with non-IDR keyframes allowed
+                NonIdrHlsMediaSourceFactory(
+                    TapAwareDataSource.Factory(DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http)))),
+                    // MKV files without a Cues index stay seekable (#10, see CuelessMkvExtractor)
+                    { dsf -> DefaultMediaSourceFactory(ctx, CuelessMkvExtractor.Factory()).setDataSourceFactory(dsf) },
                     // Short network hiccups are retried inside the player (several times) instead of ending in an error
-                    .setLoadErrorHandlingPolicy(IptvLoadErrorPolicy())
+                    IptvLoadErrorPolicy()
+                )
             )
             .build()
             .also {
@@ -1716,7 +1719,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                 )
 
                 Panel.SUBSEARCH -> SubSearchPanel(
-                    SubSearchLogic.query(cur.title, cur.tmdbId, cur.season, cur.episode, AppSettings.subSearchLangs()),   // T-152
+                    SubSearchLogic.query(cur.title, cur.tmdbId, cur.season, cur.episode, AppSettings.subSearchLangs()),   // T-154
                     subKey(), player, panelFocus, back, { closePanel() }
                 ) { s ->
                     notice = Lang.tr("Untertitel geladen") + ": " + s.label

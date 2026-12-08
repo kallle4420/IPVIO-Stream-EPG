@@ -42,7 +42,7 @@ object SubSearchLogic {
     fun query(title: String, tmdbId: Int, season: Int, episode: Int, subLang: String, uiLang: String): Query =
         query(title, tmdbId, season, episode, langs(subLang, uiLang))
 
-    /** T-152: query with the wanted languages already chosen ([SubLangLogic.searchLangs]). */
+    /** T-154: query with the wanted languages already chosen ([SubLangLogic.searchLangs]). */
     fun query(title: String, tmdbId: Int, season: Int, episode: Int, wanted: List<String>): Query {
         val year = YEAR.find(title)?.value?.filter(Char::isDigit)?.toIntOrNull()
         var t = SE.replace(title, "")

@@ -1,6 +1,6 @@
-# T-152 – Subtitle languages chosen freely, apart from the app language
+# T-154 – Subtitle languages chosen freely, apart from the app language
 
-Depends on: T-151 (branch stacked on `feature/custom-epg` for one test build; no code dependency).
+Depends on: T-153 (branch stacked on `feature/custom-epg` for one test build; no code dependency).
 
 ## Goal
 
@@ -19,7 +19,7 @@ The subtitle language can be any language the subtitle services offer, without c
 - `PlayerScreen.kt`: the subtitle search panel uses `AppSettings.subSearchLangs()` (one line).
 - `SettingsExtra.kt`: the language rows and the switch.
 - `SettingsResetLogic.kt`: the new keys belong to the audio and subtitle reset group.
-- `DictT152.kt`, `Lang.kt`: German keys with English text.
+- `DictT154.kt`, `Lang.kt`: German keys with English text.
 
 ## Not changed
 

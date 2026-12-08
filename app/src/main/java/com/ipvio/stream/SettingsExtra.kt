@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.sp
 fun TrackSettingsSection(ctx: Context) {
     val ai = Langs.AUDIO.indexOfFirst { it.first == AppSettings.audioLang }.coerceAtLeast(0)
     val a2 = Langs.AUDIO2.indexOfFirst { it.first == AppSettings.audioLang2 }.coerceAtLeast(0)
-    // T-152: every language of the subtitle services, named in the app language, apart from the app language itself
+    // T-154: every language of the subtitle services, named in the app language, apart from the app language itself
     val named = remember(Lang.code()) { SubLangLogic.named(Lang.locale()) }
     val subs = listOf("" to Lang.tr("Wie die App-Sprache")) + named
     val none = listOf("" to Lang.tr("Keine"))
@@ -36,7 +36,7 @@ fun TrackSettingsSection(ctx: Context) {
         SelectRow("Untertitel", Langs.SUB_MODES[AppSettings.subMode], Langs.SUB_MODES, AppSettings.subMode) {
             AppSettings.setTrackExtra(ctx, AppSettings.audioLang2, it, AppSettings.ccPref)
         }
-        // T-152: languages are shown also with subtitles off: the subtitle search in the player uses them
+        // T-154: languages are shown also with subtitles off: the subtitle search in the player uses them
         SelectRow("Sprache der Untertitel", subs[si].second, subs.map { it.second }, si) {
             AppSettings.setLangs(ctx, AppSettings.audioLang, subs[it].first)
         }

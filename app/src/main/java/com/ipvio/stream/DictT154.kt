@@ -1,8 +1,8 @@
 package com.ipvio.stream
 
-// T-152: subtitle languages chosen freely (second and third language, search only in the chosen languages).
+// T-154: subtitle languages chosen freely (second and third language, search only in the chosen languages).
 // Format: German key¦English. Other languages fall back to English (as DictPhone). Drafted by the assistant.
-val DictT152 = """
+val DictT154 = """
 Zweite Untertitelsprache¦Second subtitle language
 Dritte Untertitelsprache¦Third subtitle language
 Nur meine Untertitelsprachen suchen¦Search only my subtitle languages

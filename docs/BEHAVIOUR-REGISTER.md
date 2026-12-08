@@ -1143,7 +1143,7 @@ Numbered B-070 because B-046 to B-063 are used on the open playlist branches.
 - Test steps (**not device tested**): 1. Settings: switch the app language to English; search "trailer": the labels read in English, the page name too. 2. Switch to Turkish or Arabic: the same search shows the translated labels. 3. German: unchanged.
 - Status: not device tested. The translations were written by the assistant and need a native speaker's review (queue D3). Remaining German in the app is outside this change.
 
-### B-144 Own TV guide: guide logos, fallback order and manual channel choice (T-151)
+### B-144 Own TV guide: guide logos, fallback order and manual channel choice (T-153)
 
 - Expected: a live channel without a logo shows the logo of its TV guide channel (`<icon>`); with "Prefer logos from the TV guide" on, the guide logo replaces the playlist logo. The own XMLTV addresses fill the gaps of the playlist's guide, or come first with "Use my own TV guide first". Hold OK on a channel > "Choose TV guide …" ties the channel to any guide channel ("Automatic" = as before, "No TV guide" = no XMLTV program). A manual choice wins over tvg-id and name matching and survives a restart and a backup.
 - Marker: `EpgOverrideLogic.resolve(manual[i.id]` in `app/src/main/java/com/ipvio/stream/Epg.kt`
@@ -1153,7 +1153,15 @@ Numbered B-070 because B-046 to B-063 are used on the open playlist branches.
 - Test steps (**not device tested**): 1. Settings > Live TV: enter an XMLTV address with channel icons, "Save & load": channels without a logo get the guide logo. 2. Hold OK on a channel > "Choose TV guide …", pick a differently named guide channel: after the reload the channel shows that program. 3. "No TV guide", then "Automatic". 4. Restart: the choice is kept.
 - Status: not device tested. Not compiled with Gradle.
 
-### B-145 Subtitle languages chosen freely, apart from the app language (T-152)
+### B-145 Live TV: HLS channels without IDR frames start playing (T-152)
+
+- Expected: a live HLS channel whose segments contain no IDR frame (open GOP, typical for relayed broadcast channels) shows a picture and sound within a few seconds, like any other channel. Archive playback (catch-up) of such a channel also starts. Streams with IDR frames start as before.
+- Marker: `DefaultHlsExtractorFactory(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES, true)` in `app/src/main/java/com/ipvio/stream/NonIdrHlsMediaSourceFactory.kt`
+- Marker: `NonIdrHlsMediaSourceFactory(` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Test steps: see `docs/tasks/T-152-hls-non-idr-keyframes.md`.
+- Status: device tested (NVIDIA SHIELD Android 11, Android TV 14 emulator), 4 Dec 2026.
+
+### B-146 Subtitle languages chosen freely, apart from the app language (T-154)
 
 - Expected: Settings > sound and subtitles: "Subtitle language" lists every language of the subtitle services, named in the app language; "Second subtitle language" and "Third subtitle language" add more in order; "Search only my subtitle languages" leaves the app language and English out of the subtitle search. The app language does not change. The rows show also when subtitles are off.
 - Marker: `AppSettings.subSearchLangs()` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
