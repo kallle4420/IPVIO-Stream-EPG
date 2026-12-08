@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Subtitle languages (T-152): "Subtitle language" offers every language of the subtitle services (e.g. Finnish, Swedish), apart from the app language; a second and third subtitle language; "Search only my subtitle languages" leaves out the app language and English. Not device tested
+
 - Own TV guide (T-151): several own XMLTV addresses; the own guide fills the gaps of the playlist's guide or is used first; channel logos from the guide for channels without one (or always); any live channel can be tied by hand to any guide channel via "Choose TV guide …" in the channel menu. Not compiled or device tested
 
 ## 1.5.6 (versionCode 22)

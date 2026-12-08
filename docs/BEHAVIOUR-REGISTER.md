@@ -1152,3 +1152,11 @@ Numbered B-070 because B-046 to B-063 are used on the open playlist branches.
 - Marker: `ChannelLogo(Xmltv.logoFor(item)` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
 - Test steps (**not device tested**): 1. Settings > Live TV: enter an XMLTV address with channel icons, "Save & load": channels without a logo get the guide logo. 2. Hold OK on a channel > "Choose TV guide …", pick a differently named guide channel: after the reload the channel shows that program. 3. "No TV guide", then "Automatic". 4. Restart: the choice is kept.
 - Status: not device tested. Not compiled with Gradle.
+
+### B-145 Subtitle languages chosen freely, apart from the app language (T-152)
+
+- Expected: Settings > sound and subtitles: "Subtitle language" lists every language of the subtitle services, named in the app language; "Second subtitle language" and "Third subtitle language" add more in order; "Search only my subtitle languages" leaves the app language and English out of the subtitle search. The app language does not change. The rows show also when subtitles are off.
+- Marker: `AppSettings.subSearchLangs()` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Marker: `SubLangLogic.named(Lang.locale())` in `app/src/main/java/com/ipvio/stream/SettingsExtra.kt`
+- Test steps (**not device tested**): 1. App language English, subtitle language Finnish, second Swedish. 2. Play a movie > Audio & subtitles > search subtitles: Finnish results first, then Swedish, then English. 3. Switch "Search only my subtitle languages" on: only Finnish and Swedish. 4. The app stays in English.
+- Status: not device tested.
