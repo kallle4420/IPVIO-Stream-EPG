@@ -362,6 +362,11 @@ private fun HomeTab(ctx: Context) {
         Text("Startseite", color = Muted, fontSize = 15.sp)
         Chips(listOf("Große Vorschau", "Klassisch"), if (General.homeClassic) 1 else 0, hHome) { General.setHomeClassic(ctx, it == 1) }
         Hint("Große Vorschau: oben das große Bild des markierten Titels oder Senders, auch bei Live TV mit stummer Sender-Vorschau und Standbildern auf den Live-Karten. Klassisch: die Startseite wie bisher, mit größeren Titeln und ohne Live-Vorschau.")
+        // T-155: fixed hero above the rows; Live TV with the channel picture in the hero
+        val hFixed = remember { mutableStateOf<Int?>(null) }
+        Text("Fester Kopfbereich", color = Muted, fontSize = 15.sp)
+        Chips(listOf("An", "Aus"), if (General.fixedHero) 0 else 1, hFixed) { General.setFixedHero(ctx, it == 0) }
+        Hint("An: Der große Bereich oben bleibt beim Blättern an seinem Platz und zeigt den ausgewählten Titel. In Live TV zeigt er links den Sender mit Programm und rechts das laufende Bild des Senders. Aus: wie bisher.")
         Text("Banner wechselt", color = Muted, fontSize = 15.sp)
         Chips(heroOpts.map { if (it == 0) "nie" else "alle $it s" }, heroOpts.indexOf(General.heroSec).coerceAtLeast(0), hHero) { General.setHeroSec(ctx, heroOpts[it]) }
         StepRow("Kartengröße (Reihen)", AppSettings.cardW.toString(),

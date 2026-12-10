@@ -1,7 +1,8 @@
 # T-155 Premium home screen: fixed hero and Live TV hero with live video
 
-Status: **PLAN, waiting for approval** (CLAUDE.md section 7). Nothing in `app/src/main` is changed yet.
-Requested by the fork owner on 10 Dec 2026. The ID may need renumbering before an upstream PR.
+Status: **implemented, step 1 (fixed hero, Live TV hero)**. Plan approved by the fork owner on 10 Dec 2026 with the
+live picture option "preview player + full screen". Not compiled with Gradle, not device tested.
+The ID may need renumbering before an upstream PR.
 
 ## Goal
 
@@ -88,6 +89,25 @@ Back: tab 0 with "confirm exit" asks before leaving; other screens return as tod
   category memory are possible (see register B-entries). Mitigation: setting off = today's layout.
 - Memory on Fire TV sticks: a second decoder for the live hero. Mitigation: `DevicePerf.reduceVisuals` keeps it off.
 
+## Done in step 1
+
+- `HeroLogic.kt` (pure rules), `PersistentHero.kt` (`PersistentHero`, `HeroMovieView`, `HeroLiveTVView`, `HeroSound`).
+- `HomeScreen.kt`: with the setting on, the hero is drawn above the row list (fixed height `HeroLogic.heightDp`);
+  the scrolling hero item and the full-screen billboard are not used then. `LiveTab` gets the same height.
+- `LiveTab.kt`: Live TV hero at the top; the backdrop and the right "what is on now" column are not drawn then
+  (the column stays for the channel search keyboard). Live start page cards report the focus to the hero.
+- `LivePreview.kt`: optional sound (`sound` parameter); default muted as before.
+- `General.kt` (`fixed_hero`, default on), `ViewSettings.kt` (switch), `DictT155.kt` + `Lang.kt`.
+- Not done (open): navigation bar restyle of the top position, year/rating line on cards, remaining time on
+  Continue watching cards. Trailers do not play in the fixed hero.
+
+## Known limits
+
+- From the Live TV channel list Up/Down wrap around (#107), so the hero buttons are reached with the remote from the
+  Live TV start page rows; OK on a channel opens the player as before. Mouse and touch reach them everywhere.
+
 ## Test results
 
-None yet.
+- `HeroLogicTest` (7 tests): passed with kotlinc 2.0.21 and JUnit 4.13.2 on 10 Dec 2026.
+- `behaviour-check.sh`: 320 markers, 0 missing. `ui-check.sh`: 0 entries over baseline. `protected-check.sh`: no change.
+- Gradle build: only in CI (`build.yml`). Device: not tested.

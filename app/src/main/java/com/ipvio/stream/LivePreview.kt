@@ -53,11 +53,11 @@ private fun activityOf(c: Context): ComponentActivity? = when (c) {
  *
  * Ends when [active] turns false (the focus left the live card, the preview fades out, the home screen is hidden), when
  * the channel changes, when the app goes to the background, and when the full player starts ([LivePreviewHub]).
- * No sound: the audio track is not even selected. At most 720p and a small buffer. On an error it ends silently (the
+ * No sound unless [sound] is true (T-155, Live TV hero): without it the audio track is not even selected. At most 720p and a small buffer. On an error it ends silently (the
  * channel logo stays). A TextureView is used so the preview's gradients and text are drawn over the video.
  */
 @Composable
-fun LivePreview(item: Item, active: Boolean, modifier: Modifier = Modifier) {
+fun LivePreview(item: Item, active: Boolean, modifier: Modifier = Modifier, sound: Boolean = false) {
     val ctx = LocalContext.current
     val lifecycle = remember(ctx) { activityOf(ctx) }?.lifecycle
     var resumed by remember { mutableStateOf(true) }
@@ -116,6 +116,14 @@ fun LivePreview(item: Item, active: Boolean, modifier: Modifier = Modifier) {
             runCatching { player.stop() }
             runCatching { player.release() }
             if (LivePreviewHub.player === player) LivePreviewHub.player = null
+        }
+    }
+    // T-155: the Live TV hero can switch the sound on (the audio track is selected only then)
+    LaunchedEffect(player, sound) {
+        runCatching {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !sound).build()
+            player.volume = if (sound) 1f else 0f
         }
     }
     LaunchedEffect(player) {

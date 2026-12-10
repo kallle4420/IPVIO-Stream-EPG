@@ -1160,3 +1160,12 @@ Numbered B-070 because B-046 to B-063 are used on the open playlist branches.
 - Marker: `NonIdrHlsMediaSourceFactory(` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
 - Test steps: see `docs/tasks/T-152-hls-non-idr-keyframes.md`.
 - Status: device tested (NVIDIA SHIELD Android 11, Android TV 14 emulator), 4 Dec 2026.
+
+### B-147 Fixed hero on Home, Movies and Series; Live TV hero with the channel picture (T-155)
+
+- Expected: with Settings > View > Home > "Fixed hero" on (default) the big area under the navigation keeps its place and height while the rows scroll below it. It shows the focused title of the tab (Movies only movies, Series only series) or, before any card had the focus, the slideshow. Buttons: "Watch now", "More info", "Add to favorites". In Live TV the same area shows the focused channel (or the last watched one) with logo, show, time, progress, minutes left and next show on the left, and the muted live picture on the right after a short rest; "Sound on" switches the sound on, "Watch live" and "Full screen" open the normal player. The navigation entries, their order and targets are unchanged. With the setting off, or with "Weak device", everything looks as before.
+- Marker: `HeroLogic.fixedOn(General.fixedHero` in `app/src/main/java/com/ipvio/stream/HomeScreen.kt`
+- Marker: `FocusedLiveHero(focusedState, heroFallback, heroH)` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
+- Marker: `setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !sound)` in `app/src/main/java/com/ipvio/stream/LivePreview.kt`
+- Test steps (**not device tested**): 1. Home: move down through the rows: the hero stays, its content follows the focused card; Up from the first row reaches the hero buttons. 2. Movies and Series: the same, the hero only shows titles of the tab. 3. Live TV: move through channels: info and picture follow after about 2 s; "Sound on" from the channel rows of the start page; OK on a channel and "Watch live" open the player; Back returns to Live TV. 4. Every navigation entry (Home, Live TV, Movies, Series, Favorites, My list, History, Sports, Search field, profile, Settings) opens the same screen as before. 5. Settings > View > Home > "Fixed hero" Off: the old layout.
+- Status: not device tested. Not compiled with Gradle.

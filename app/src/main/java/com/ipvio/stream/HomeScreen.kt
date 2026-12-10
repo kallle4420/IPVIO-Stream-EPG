@@ -711,7 +711,9 @@ fun HomeScreen(
 
     // Round 17b (Cinematic Remake): background and info follow the selected title once the big picture has scrolled away
     // T-070: "Weak device" without the background picture: Home, Movies and Series then scroll like Favorites and My list
-    val bbTab = tab in 0..2 && !DevicePerf.reduceVisuals
+    // T-155: fixed hero above the rows (Settings > View > Home > "Fixed hero"); it replaces the full-screen background
+    val fixedHero = HeroLogic.fixedOn(General.fixedHero, tab, DevicePerf.reduceVisuals)
+    val bbTab = tab in 0..2 && !DevicePerf.reduceVisuals && !fixedHero
     val bbState = states[tab.coerceIn(0, states.lastIndex)]
     // Round 18: even when the big picture is still partly visible (e.g. first row "Popular series"), the background shows
     // the info of the selected title – and the big picture (slideshow) pauses.
@@ -817,6 +819,8 @@ fun HomeScreen(
                 val screenDp = (maxHeight.value / dpx(1).value).toInt()
                 dpx(BillboardLogic.heroHeightDp(screenDp, General.homeClassic, 540))
             } else dpx(450)
+            // T-155: one height for Home, Movies and Series, so the fixed hero never moves or changes size
+            val fixedH = dpx(HeroLogic.heightDp((maxHeight.value / dpx(1).value).toInt()))
             val keepSettings = AddFlowLogic.keepsSettingsPage(tab, PlaylistStore.lists.isNotEmpty())
             when {
                 // Download/parse without a shown list: loading screen with progress (and possibly language selection)
@@ -854,14 +858,16 @@ fun HomeScreen(
                         }
                     }
                 }
-                tab == 3 -> LiveTab(live, liveP, favLive, onOpen, onPlayNow)
+                tab == 3 -> LiveTab(live, liveP, favLive, onOpen, onPlayNow, heroH = if (HeroLogic.liveOn(General.fixedHero, DevicePerf.reduceVisuals)) fixedH else null)
                 tab == MenuLogic.SPORT -> SportHub(live) { ch, l -> ZapContext.list = l; ZapContext.key = null; onOpen(ch) }
                 // The selected row stays in the lower half (PivotSpec); rows above are hidden so that at the top
                 // title and info of the selected title are free (billboard)
                 else -> CompositionLocalProvider(
                     LocalCardGrid provides grid, LocalScrollTop provides { states[tab].scrollToItem(0) },
                     androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides (if (bbTab) pivotSpec else SmoothSpec)
-                ) { LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - calmA() }.onGloballyPositioned { listTop[0] = it.positionInRoot().y }.drawWithContent {
+                ) { Column(Modifier.fillMaxSize()) {
+                if (fixedHero) PersistentHero(tab, if (tab == 0 && !HomeLayout.shown("hero")) emptyList() else ready.toList(), bbItemState, fixedH, hidden, header, onOpen, onPlayNow)
+                LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - calmA() }.onGloballyPositioned { listTop[0] = it.positionInRoot().y }.drawWithContent {
                     // While the info is at the top (also while fading out): everything above the selected row is gone, the big picture always.
                     val ct = if (bbTab && bbA() > 0.01f) {
                         val li = states[tab].layoutInfo
@@ -887,7 +893,8 @@ fun HomeScreen(
                                 }
                             }
                             if (HomeEdit.active) item(key = "ebhero") { HomeEditBar(ctx, "hero") }
-                            if (ready.isNotEmpty() && HomeLayout.shown("hero")) item(key = "hero") { Hero(ready.toList(), heroH, true, onOpen, onPlayNow, header, { heroScroll(states[0]) }) { scope.launch { states[0].animateScrollToItem(0) } } }
+                            if (fixedHero) Unit   // T-155: hero and header are drawn above the list
+                            else if (ready.isNotEmpty() && HomeLayout.shown("hero")) item(key = "hero") { Hero(ready.toList(), heroH, true, onOpen, onPlayNow, header, { heroScroll(states[0]) }) { scope.launch { states[0].animateScrollToItem(0) } } }
                             else item(key = "top") { header(Modifier) }
                             val wl = wlVod
                             for (blockId in BillboardLogic.homeOrder(HomeLayout.order, General.homeClassic)) {
@@ -951,7 +958,8 @@ fun HomeScreen(
                             val noun = if (isM) "Filme" else "Serien"
                             val kind = if (isM) Kind.MOVIE else Kind.SERIES
                             val groups = if (isM) movieG else seriesG
-                            if (ready.isNotEmpty()) item(key = "hero$tab") { Hero(ready.toList(), heroH, false, onOpen, onPlayNow, header, { heroScroll(states[tab]) }) { scope.launch { states[tab].animateScrollToItem(0) } } }
+                            if (fixedHero) Unit   // T-155: hero and header are drawn above the list
+                            else if (ready.isNotEmpty()) item(key = "hero$tab") { Hero(ready.toList(), heroH, false, onOpen, onPlayNow, header, { heroScroll(states[tab]) }) { scope.launch { states[tab].animateScrollToItem(0) } } }
                             else item(key = "top$tab") { header(Modifier) }
                             // Popular (trending, otherwise top rated) directly under the big picture. First row:
                             // "Show all" up = profile at the top right, left = "To list" in the picture
@@ -1062,6 +1070,7 @@ fun HomeScreen(
                         }
                     }
                 } }
+                }
             }
             // Design settings: the preview stays fixed at the top right, the settings scroll away below
             if (DesignPreview.visible) DesignPreviewPanel(Modifier.align(Alignment.TopEnd).padding(top = dpx(84), end = DS.PageX))

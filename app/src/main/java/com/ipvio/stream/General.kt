@@ -32,6 +32,8 @@ object General {
     var trailerHome by mutableStateOf(true)
     /** T-106: home screen "Classic" (the big preview as before T-103 / T-104); default: the new big preview. */
     var homeClassic by mutableStateOf(false)
+    /** T-155: the hero stays at a fixed place above the rows (Home, Movies, Series) and Live TV shows a hero with the channel picture. */
+    var fixedHero by mutableStateOf(true)
     /** W-002: "Movies" / "Series" in the sidebar open the categories screen right away instead of their home page. */
     var vodCats by mutableStateOf(false)
     /** Live TV: show the quality variants of one channel (8K/4K/FHD/HD/SD) as a single row. */
@@ -138,6 +140,7 @@ object General {
         // big preview at all, so no trailer there either
         trailerHome = p.getBoolean("trailer_home", true)
         homeClassic = p.getBoolean("home_classic", false)
+        fixedHero = p.getBoolean("fixed_hero", true)
         vodCats = p.getBoolean("vod_cats", false)
         bundleLive = p.getBoolean("bundle_live", true)
         channelRowSize = p.getInt("channel_row_size", 1).coerceIn(0, 2)
@@ -192,6 +195,7 @@ object General {
     fun setTrailerPreview(c: Context, v: Boolean) { trailerPreview = v; prefs(c).edit().putBoolean("trailer_preview", v).apply() }
     fun setTrailerHome(c: Context, v: Boolean) { trailerHome = v; prefs(c).edit().putBoolean("trailer_home", v).apply() }
     fun setHomeClassic(c: Context, v: Boolean) { homeClassic = v; prefs(c).edit().putBoolean("home_classic", v).apply() }
+    fun setFixedHero(c: Context, v: Boolean) { fixedHero = v; prefs(c).edit().putBoolean("fixed_hero", v).apply() }
     fun setPlan(c: Context, mode: Int = refreshMode, interval: Int = refreshInterval, hour: Int = refreshHour, minute: Int = refreshMinute, dow: Int = refreshDow) {
         refreshMode = mode.coerceIn(0, 4); refreshInterval = interval.coerceIn(1, 168)
         refreshHour = hour.coerceIn(0, 23); refreshMinute = minute.coerceIn(0, 59); refreshDow = dow.coerceIn(1, 7)

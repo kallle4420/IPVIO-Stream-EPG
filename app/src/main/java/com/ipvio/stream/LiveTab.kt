@@ -94,6 +94,15 @@ private object LiveRecCache {
     @Volatile var items: List<Item> = emptyList()
 }
 
+/** T-155: the Live TV hero; reads the focused channel only here (as [FocusedBackdrop]), so a focus change does not recompose the tab. */
+@Composable
+private fun FocusedLiveHero(focused: State<Item?>, fallback: Item?, heroH: Dp, onWatch: (Item) -> Unit) {
+    val ch = focused.value ?: fallback
+    Box(Modifier.fillMaxWidth().height(heroH)) {
+        if (ch != null) HeroLiveTVView(ch, live = true, primaryReq = null, onWatch = onWatch, modifier = Modifier.fillMaxSize().padding(top = dpx(24)))
+    }
+}
+
 /** Reads the focused channel only here, so a focus change recomposes the backdrop and not the whole Live TV tab. */
 @Composable
 private fun FocusedBackdrop(focused: State<Item?>, modifier: Modifier) { LiveBackdrop(focused.value, modifier) }
@@ -102,7 +111,7 @@ private fun FocusedBackdrop(focused: State<Item?>, modifier: Modifier) { LiveBac
 private fun FocusedNowPanel(focused: State<Item?>, fallback: Item?, compact: Boolean = false) { LiveNowPanel(focused.value ?: fallback, compact = compact) }
 
 @Composable
-fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: List<Item>, onOpen: (Item) -> Unit, onPlayNow: (Item) -> Unit = onOpen) {
+fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: List<Item>, onOpen: (Item) -> Unit, onPlayNow: (Item) -> Unit = onOpen, heroH: Dp? = null) {
     val ctx = LocalContext.current
     // Several playlists: switch source with one press (All → Playlist 1 → Playlist 2 → …)
     val srcNames = PlaylistStore.sourceNames
@@ -315,8 +324,17 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
         // T-069d: the info follows after 200 ms of rest (before 300 ms)
         snapshotFlow { focusTarget }.collectLatest { t -> if (focusedState.value != null) kotlinx.coroutines.delay(200); focusedState.value = t }
     }
+    // T-155: Live TV hero (channel info left, live picture right) at the fixed hero place; replaces the backdrop
+    // and the "what is on now" column. Without [heroH] the tab looks as before.
+    val heroFallback = remember(live, History.ids.size) { ScreenCacheLogic.inOrder(History.ids.toList(), live) { it.id }.firstOrNull() ?: live.firstOrNull() }
     Box(Modifier.fillMaxSize()) {
-        FocusedBackdrop(focusedState, Modifier.fillMaxSize())
+        if (heroH == null) FocusedBackdrop(focusedState, Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize()) {
+        if (heroH != null) FocusedLiveHero(focusedState, heroFallback, heroH) { ch ->
+            if (list.any { it.id == ch.id }) { ZapContext.list = list; ZapContext.key = sel; LiveMemory.setSel(ctx, sel) }
+            else { ZapContext.list = live; ZapContext.key = "ALL" }
+            onOpen(ch)
+        }
         Row(Modifier.fillMaxSize().padding(top = 20.dp)) {
             // Up on the first category goes to the last one and Down on the last goes to the first (like the channel list, #107).
             // Same pattern as the channel list: one key handler on the list, the focused row index is tracked.
@@ -520,7 +538,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
             }
             // With no live channels at all the plain list shows the hint instead of an empty home
             if (sel == "HOME" && live.isNotEmpty()) Box(Modifier.weight(2f).fillMaxHeight().padding(end = 24.dp)) {
-                LiveHome(live, genres.filterKeys { it !in HiddenCats.list }, favs, firstChan, onOpen = { ch, l -> ZapContext.list = l; ZapContext.key = "ALL"; onOpen(ch) })
+                LiveHome(live, genres.filterKeys { it !in HiddenCats.list }, favs, firstChan, onOpen = { ch, l -> ZapContext.list = l; ZapContext.key = "ALL"; onOpen(ch) },
+                    onFocus = { focusTarget = it })
             } else {
             Column(Modifier.weight(0.9f).fillMaxHeight().padding(end = 24.dp)) {
                 // Own list: rename and delete clearly visible above the channels (before only via long OK on the list)
@@ -600,8 +619,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                     }
                 }
             }
-            // Right: what is on the selected channel
-            Box(Modifier.weight(1.1f).fillMaxHeight().padding(start = dpx(30), end = dpx(60), top = dpx(if (sel == "SEARCH") 70 else 150))) {
+            // Right: what is on the selected channel (T-155: with the Live TV hero only for the channel search keyboard)
+            if (heroH == null || sel == "SEARCH") Box(Modifier.weight(1.1f).fillMaxHeight().padding(start = dpx(30), end = dpx(60), top = dpx(if (sel == "SEARCH") 70 else 150))) {
                 if (sel == "SEARCH") Column(Modifier.fillMaxSize()) {
                     // Compact info on top, then the input field directly above the keyboard (the field has room, the info is smaller)
                     Box(Modifier.weight(1f).fillMaxWidth()) { FocusedNowPanel(focusedState, list.firstOrNull(), compact = true) }
@@ -629,6 +648,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
             }
                     }
 }
+        }
         ask?.let { a -> NameDialog(a.title, a.initial, onDismiss = { ask = null }) { a.onSave(it); ask = null } }
     }
 }
@@ -861,7 +881,7 @@ fun ReminderCard(r: Reminder, modifier: Modifier, onClose: () -> Unit, onSwitch:
 
 /** Start in the Live TV area: last watched, favorites and a row of channels per genre. */
 @Composable
-private fun LiveHome(live: List<Item>, genres: Map<String, List<Item>>, favs: List<Item>, firstReq: FocusRequester, onOpen: (Item, List<Item>) -> Unit) {
+private fun LiveHome(live: List<Item>, genres: Map<String, List<Item>>, favs: List<Item>, firstReq: FocusRequester, onOpen: (Item, List<Item>) -> Unit, onFocus: (Item) -> Unit = {}) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // T-069: one pass that keeps only the watched channels, instead of a map of every channel on each visit
     val recent = remember(live, History.ids.size) { Parental.filter(ScreenCacheLogic.inOrder(History.ids.toList(), live) { it.id }).take(24) }
@@ -881,7 +901,8 @@ private fun LiveHome(live: List<Item>, genres: Map<String, List<Item>>, favs: Li
                     itemsIndexed(r.second, key = { i, c -> c.id + "#" + i }) { i, c ->
                         // W-009: in "Recently watched" a long OK removes the channel from the history (e.g. adult channels)
                         val onLong: (() -> Unit)? = if (r.second === recent) ({ removeRecent(ctx, c) }) else null
-                        LiveCard(c, { onOpen(c, r.second) }, Modifier.width(260.dp).then(if (ri == 0 && i == 0) Modifier.focusRequester(firstReq) else Modifier), onLong)
+                        LiveCard(c, { onOpen(c, r.second) }, Modifier.width(260.dp).then(if (ri == 0 && i == 0) Modifier.focusRequester(firstReq) else Modifier)
+                            .onFocusChanged { if (it.isFocused) onFocus(c) }, onLong)
                     }
                 }
             }
