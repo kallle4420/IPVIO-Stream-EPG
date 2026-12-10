@@ -184,7 +184,8 @@ object SportMatch {
     }
 
     suspend fun fetch(l: SportData.League, g: SportData.Game): Detail? = withContext(Dispatchers.IO) {
-        if (l.kind != SportData.KIND_TEAM) return@withContext null
+        // T-222: TheSportsDB games have no ESPN match page; the Match Center shows the header only
+        if (l.kind != SportData.KIND_TEAM || l.fromTsdb) return@withContext null
         val key = l.path + "|" + g.id
         val now = System.currentTimeMillis()
         val hit = synchronized(cache) { cache[key] }

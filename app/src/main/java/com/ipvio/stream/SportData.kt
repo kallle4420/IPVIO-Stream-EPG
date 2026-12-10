@@ -15,6 +15,7 @@ import java.util.TimeZone
 
 /**
  * Results for the sports area. Source: the public but unofficial ESPN addresses (site.api.espn.com).
+ * T-222: EuroLeague and EuroCup come from TheSportsDB instead ([SportTsdb], leagues with [League.tsdb]).
  * No key needed. The addresses can change without notice: on an error the sports area keeps the last
  * data or shows an error state. Fetched only while the sports area is open (and by the score alerts).
  */
@@ -51,8 +52,14 @@ object SportData {
     const val KIND_GOLF = 4
     const val KIND_CRICKET = 5
 
-    /** [sport] = key of [SPORTS]; [kind] decides how the scoreboard is read. */
-    class League(val name: String, val path: String, val catName: String, val sport: String = "soccer", val kind: Int = KIND_TEAM)
+    /**
+     * [sport] = key of [SPORTS]; [kind] decides how the scoreboard is read.
+     * T-222: [tsdb] = league ID at TheSportsDB; when set, the games come from [SportTsdb] and no ESPN address is called
+     * ([path] is then only a unique key, "tsdb/<id>").
+     */
+    class League(val name: String, val path: String, val catName: String, val sport: String = "soccer", val kind: Int = KIND_TEAM, val tsdb: String = "") {
+        val fromTsdb: Boolean get() = tsdb.isNotEmpty()
+    }
 
     /** The ten sports of the hub in display order (key, German label). */
     class Sport(val key: String, val label: String)
@@ -99,8 +106,14 @@ object SportData {
         League("DP World Tour", "golf/eur", "Golf", "golf", KIND_GOLF),
         // Paths are UNVERIFIED (not checked against the live ESPN service): a path that does not answer shows no games.
         League("ITTF", "table-tennis/itt", "Tischtennis", "tabletennis", KIND_TENNIS),
-        League("WRC", "racing/wrc", "Rallye", "rally", KIND_RACE)
+        League("WRC", "racing/wrc", "Rallye", "rally", KIND_RACE),
+        // T-222: from TheSportsDB (team names only, no logos). Start switched off like the other extra competitions.
+        League("EuroLeague", "tsdb/" + SportTsdbLogic.EUROLEAGUE, "Basketball", "basketball", tsdb = SportTsdbLogic.EUROLEAGUE),
+        League("EuroCup", "tsdb/" + SportTsdbLogic.EUROCUP, "Basketball", "basketball", tsdb = SportTsdbLogic.EUROCUP)
     )
+
+    /** T-222: competitions added after the first seeding; they start switched off once more for existing installs ([SportLeagues]). */
+    val SEED2_NAMES: List<String> = listOf("EuroLeague", "EuroCup")
 
     val LEAGUES = listOf(
         League("Bundesliga", "soccer/ger.1", "Fußball"),
@@ -457,6 +470,8 @@ object SportData {
     private fun load(l: League, key: String, ymd: String?, maxAgeMs: Long): List<Game> {
         val now = System.currentTimeMillis()
         val hit = synchronized(cache) { cache[key] }
+        // T-222: TheSportsDB allows few calls a minute; ask at most once a minute per league and day
+        if (l.fromTsdb) return loadTsdb(l, key, ymd.orEmpty(), hit, now, maxOf(maxAgeMs, 60_000L))
         if (hit != null && now - hit.first < maxAgeMs) return hit.second
         return try {
             val req = Request.Builder().url(urlFor(l, ymd)).header("User-Agent", "IPVIO-Stream").build()
@@ -476,6 +491,19 @@ object SportData {
             lastError = e.javaClass.simpleName
             hit?.second ?: emptyList()
         }
+    }
+
+    private fun loadTsdb(l: League, key: String, ymd: String, hit: Pair<Long, List<Game>>?, now: Long, maxAgeMs: Long): List<Game> {
+        if (hit != null && now - hit.first < maxAgeMs) return hit.second
+        val g = SportTsdb.day(l, ymd)
+        if (g == null) { lastOk = false; return hit?.second ?: emptyList() }
+        synchronized(cache) {
+            if (cache.size > 300) cache.clear()
+            cache[key] = now to g
+        }
+        lastOk = true
+        lastError = ""
+        return g
     }
 
     /** Was there ever an answer for this league and day? (Distinguishes "no games" from "not reachable".) */
@@ -626,6 +654,11 @@ object SportLeagues {
         if (prefs(c).getInt("seed", 0) < 1) {
             SportData.EXTRA_NAMES.forEach { if (it !in off) off.add(it) }
             prefs(c).edit().putString("off", off.joinToString("|")).putInt("seed", 1).apply()
+        }
+        // T-222: EuroLeague and EuroCup (TheSportsDB) also start switched off for installs that were seeded before
+        if (prefs(c).getInt("seed", 0) < 2) {
+            SportData.SEED2_NAMES.forEach { if (it !in off) off.add(it) }
+            prefs(c).edit().putString("off", off.joinToString("|")).putInt("seed", 2).apply()
         }
     }
 

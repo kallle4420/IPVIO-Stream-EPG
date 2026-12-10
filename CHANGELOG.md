@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sports (T-222, B-221): EuroLeague and EuroCup in the sports area, from TheSportsDB: fixtures, results and a league table calculated from the results. Team names only, no logos. Top scorers are not shown, because TheSportsDB has no such list. Both start switched off (Settings > "Sports Hub" > "Competitions"). Without your own TheSportsDB key (Settings > "API keys" > "TheSportsDB API key") only a few games per day come and no table. Not compiled with Gradle or device tested
+
 ## 1.5.7 (versionCode 23)
 
 - Docs: README screenshots updated with new images of the home screen, movies, series, TV guide, sports hub, search, settings, design, and the phone remote.
