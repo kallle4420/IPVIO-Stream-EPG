@@ -39,4 +39,17 @@ object HeroLogic {
 
     /** Minutes left of a show from [nowSec] to [endSec], never below 0. */
     fun minutesLeft(nowSec: Long, endSec: Long): Long = ((endSec - nowSec).coerceAtLeast(0) + 59) / 60
+
+    /** Rating on a card: one decimal ("7.4"), null without a rating above 0. */
+    fun ratingText(score: Double?): String? {
+        if (score == null || score.isNaN() || score <= 0.0) return null
+        val r = Math.round(score.coerceAtMost(10.0) * 10).toInt()
+        return "${r / 10}.${r % 10}"
+    }
+
+    /** Whole minutes left of a stored position (ms) in a known length (ms); null when the length is unknown or reached. */
+    fun remainingMin(posMs: Long, durMs: Long): Long? {
+        if (durMs <= 0 || posMs >= durMs) return null
+        return ((durMs - posMs.coerceAtLeast(0)) + 59_999) / 60_000
+    }
 }

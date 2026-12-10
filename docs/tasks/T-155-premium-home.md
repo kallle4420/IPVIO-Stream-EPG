@@ -98,8 +98,10 @@ Back: tab 0 with "confirm exit" asks before leaving; other screens return as tod
   (the column stays for the channel search keyboard). Live start page cards report the focus to the hero.
 - `LivePreview.kt`: optional sound (`sound` parameter); default muted as before.
 - `General.kt` (`fixed_hero`, default on), `ViewSettings.kt` (switch), `DictT155.kt` + `Lang.kt`.
-- Not done (open): navigation bar restyle of the top position, year/rating line on cards, remaining time on
-  Continue watching cards. Trailers do not play in the fixed hero.
+- Step 1b (asked by the fork owner): trailer of a focused title in the hero (`TrailerPreview` at the right of the
+  hero, `holeBackground` on the hero box); `CardMetaFooter` (year and rating) on `RowPosterCard`; minutes left on
+  Continue watching cards (`HeroLogic.remainingMin`, key `noch {#0} Min`).
+- Not done (open): navigation bar restyle of the top position.
 
 ## Known limits
 
@@ -108,6 +110,6 @@ Back: tab 0 with "confirm exit" asks before leaving; other screens return as tod
 
 ## Test results
 
-- `HeroLogicTest` (7 tests): passed with kotlinc 2.0.21 and JUnit 4.13.2 on 10 Dec 2026.
+- `HeroLogicTest` (9 tests after step 1b): passed with kotlinc 2.0.21 and JUnit 4.13.2 on 10 Dec 2026.
 - `behaviour-check.sh`: 320 markers, 0 missing. `ui-check.sh`: 0 entries over baseline. `protected-check.sh`: no change.
 - Gradle build: only in CI (`build.yml`). Device: not tested.

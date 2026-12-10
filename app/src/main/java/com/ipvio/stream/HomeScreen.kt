@@ -1181,8 +1181,11 @@ private fun ResumeRow(list: List<Pair<Entry, Item>>, cardW: Int, onResume: (Entr
                     epText != null -> epText
                     else -> e.title.removePrefix(item.title).trim()
                 }
+                // T-155: minutes left of the stored position (only when the length is known)
+                val left = HeroLogic.remainingMin(e.pos, e.dur)
+                val subLeft = if (left != null && !(e.next && item.kind == Kind.SERIES)) (if (sub.isEmpty()) "noch $left Min" else "$sub · noch $left Min") else sub
                 WideCard(
-                    item, sub, if (e.dur > 0) (e.pos.toFloat() / e.dur).coerceIn(0f, 1f) else 0f,
+                    item, subLeft, if (e.dur > 0) (e.pos.toFloat() / e.dur).coerceIn(0f, 1f) else 0f,
                     Modifier.width(g.wide).restoreFocus(item.id).favKeys {
                         WatchStore.remove(ctx, e.itemId)
                         AppToast.show(ctx, Lang.tr("Aus „Weiterschauen“ entfernt"))

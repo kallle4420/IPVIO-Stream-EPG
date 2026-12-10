@@ -51,4 +51,19 @@ class HeroLogicTest {
         assertEquals(10, HeroLogic.minutesLeft(0, 600))
         assertEquals(0, HeroLogic.minutesLeft(2000, 1000))
     }
+
+    @Test fun cardRatingHasOneDecimal() {
+        assertEquals("7.4", HeroLogic.ratingText(7.42))
+        assertEquals("8.0", HeroLogic.ratingText(7.96))
+        assertEquals("10.0", HeroLogic.ratingText(12.0))
+        assertEquals(null, HeroLogic.ratingText(0.0))
+        assertEquals(null, HeroLogic.ratingText(null))
+    }
+
+    @Test fun remainingMinutesOfAStoredPosition() {
+        assertEquals(52L, HeroLogic.remainingMin(34 * 60_000L, 86 * 60_000L))
+        assertEquals(1L, HeroLogic.remainingMin(59_000L, 60_000L))
+        assertEquals(null, HeroLogic.remainingMin(10_000L, 0L))
+        assertEquals(null, HeroLogic.remainingMin(90_000L, 60_000L))
+    }
 }

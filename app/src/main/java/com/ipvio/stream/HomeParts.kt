@@ -809,6 +809,8 @@ fun RowPosterCard(item: Item, baseW: Dp, modifier: Modifier, overlay: Int = 0, a
         if (item.kind != Kind.SERIES && DeadLinks.isDead(item.url)) AppIcon(AIcon.Warning, DS.Warning, Modifier.align(Alignment.TopStart).padding(dpx(8)), dpx(18))
         // New episode for a favorite series (disappears as soon as the series is opened)
         if (item.kind == Kind.SERIES && NewEpisodes.list.any { it.id == item.id }) Box(Modifier.align(Alignment.TopStart).padding(dpx(8))) { Badge("Neue Folge", fg = Accent2, icon = AIcon.Sparkle) }
+        // T-155: year and rating at the bottom of the poster (the expanded card shows its own info)
+        if (p < 0.01f && m != null) CardMetaFooter(item, m, baseW, Modifier.align(Alignment.BottomStart).fillMaxWidth())
         // 17c: darkening as a simple surface on top (cheaper than transparency of the whole card)
         Box(Modifier.fillMaxSize().drawBehind { val d = 1f - dimA; if (d > 0.01f) drawRect(Color.Black.copy(alpha = d)) })
     }

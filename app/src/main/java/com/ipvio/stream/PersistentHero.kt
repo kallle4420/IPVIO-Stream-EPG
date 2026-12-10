@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,12 +37,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -85,7 +88,8 @@ fun PersistentHero(
     }
     val item = f ?: featured.getOrNull(idx.coerceIn(0, (featured.size - 1).coerceAtLeast(0)))
     Box(
-        Modifier.fillMaxWidth().height(heroH).background(Bg).clipToBounds()
+        // holeBackground: a trailer plays under the window in the hero (TrailerHole), the background leaves a hole for it
+        Modifier.fillMaxWidth().height(heroH).holeBackground(Bg).clipToBounds()
             .onFocusChanged { if (it.hasFocus) Billboard.cardFocus = false }
     ) {
         if (item == null) {
@@ -95,7 +99,8 @@ fun PersistentHero(
             HeroLiveTVView(item, live = !hidden, primaryReq = ContentFocus.req, onWatch = onOpen,
                 modifier = Modifier.fillMaxSize().padding(top = dpx(72)))
         } else {
-            HeroMovieView(item, tab == 0, onOpen, onPlay, Modifier.fillMaxSize())
+            // Trailer (Settings "Trailer on the home screen") only for a focused title, not during the slideshow
+            HeroMovieView(item, tab == 0, onOpen, onPlay, Modifier.fillMaxSize(), trailerOn = f != null && General.trailerHome && !hidden)
         }
         header(Modifier.align(Alignment.TopStart))
         if (f == null && featured.size > 1) HeroDots(featured.size, idx, Modifier.align(Alignment.BottomEnd).padding(end = dpx(42), bottom = dpx(22)))
@@ -121,15 +126,23 @@ private fun HeroDots(count: Int, idx: Int, modifier: Modifier) {
  * description and the buttons "Watch now", "More info" and "Add to favorites".
  */
 @Composable
-fun HeroMovieView(item: Item, home: Boolean, onOpen: (Item) -> Unit, onPlay: (Item) -> Unit, modifier: Modifier = Modifier) {
+fun HeroMovieView(item: Item, home: Boolean, onOpen: (Item) -> Unit, onPlay: (Item) -> Unit, modifier: Modifier = Modifier, trailerOn: Boolean = false) {
     val ctx = LocalContext.current
     val fade = if (Look.motion == 0) 0 else 600
     Box(modifier) {
         Crossfade(item, animationSpec = tween(fade), label = "heroFixedBg") { c ->
             val m = rememberMeta(c)
             val url = m?.backdrop ?: m?.poster?.let { DevicePerfLogic.cardPoster(it, false) }
-            if (url != null) ArtImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
-            else ArtPlaceholder(c, Modifier.fillMaxSize(), showTitle = false)
+            // The picture steps aside while the trailer plays (it lies under the window)
+            val picMod = Modifier.fillMaxSize().graphicsLayer { alpha = if (TrailerHole.rect != null) 0f else 1f }
+            if (url != null) ArtImage(url, null, picMod, contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
+            else ArtPlaceholder(c, picMod, showTitle = false)
+        }
+        // Trailer of the focused title on the right of the hero, after the delay of TrailerPreview (needs a TMDB key)
+        if (trailerOn) {
+            val tm = rememberFullMeta(item, rememberMeta(item))
+            TrailerPreview(tm?.trailerKey, active = true, trailerLang = tm?.trailerLang,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true))
         }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Bg, 0.3f to Bg.copy(alpha = .88f), 0.55f to Bg.copy(alpha = .35f), 0.75f to Color.Transparent)))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Bg.copy(alpha = .6f), 0.25f to Color.Transparent, 0.7f to Color.Transparent, 1f to Bg)))
@@ -264,5 +277,30 @@ private fun HeroVideoButton(icon: AIcon, label: String, modifier: Modifier, onCl
     ) {
         AppIcon(icon, if (f) DS.FocusInk else Tok.TextHi, size = dpx(18))
         Text(label, color = if (f) DS.FocusInk else Tok.TextHi, fontSize = spx(15), fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/**
+ * T-155: year and rating at the bottom of a poster card (IMDb first, then Rotten Tomatoes, then TMDB, see [Meta.score]).
+ * Shown while the card is not expanded; nothing without year and rating. Font follows the card width.
+ */
+@Composable
+fun CardMetaFooter(item: Item, m: Meta, baseW: Dp, modifier: Modifier) {
+    val year = m.year ?: item.year?.toString()
+    val rating = HeroLogic.ratingText(m.score())
+    if (year == null && rating == null) return
+    val k = (baseW.value / 150f).coerceIn(0.85f, 1.6f)
+    Row(
+        modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Tok.Lift)))
+            .padding(start = (8f * k).dp, end = (8f * k).dp, top = (14f * k).dp, bottom = (6f * k).dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (year != null) Text(raw = true, text = year, color = Tok.TextMid, fontSize = (12f * k).sp, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        if (rating != null) {
+            AppIcon(AIcon.Star, Accent1, size = (11f * k).dp)
+            Spacer(Modifier.width((3f * k).dp))
+            Text(raw = true, text = rating, color = Tok.TextHi, fontSize = (12f * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
     }
 }
