@@ -3,7 +3,7 @@ package com.ipvio.stream
 import java.util.Locale
 
 /**
- * T-154: subtitle languages chosen freely, apart from the app language. Pure logic (no Android), covered by SubLangLogicTest.
+ * T-221: subtitle languages chosen freely, apart from the app language. Pure logic (no Android), covered by SubLangLogicTest.
  *
  * - [CODES]: every language the subtitle services (OpenSubtitles, SubDL) offer with a two-letter code. Before, the choice
  *   was the 16 audio languages only (no Finnish, Swedish, …).

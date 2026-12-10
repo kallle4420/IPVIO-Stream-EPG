@@ -1,6 +1,6 @@
-# T-154 – Subtitle languages chosen freely, apart from the app language
+# T-221 – Subtitle languages chosen freely, apart from the app language
 
-No dependency on other open tasks (T-153, own TV guide, is a separate pull request). IDs: T-152 and B-145 are taken on `dev`, T-153 and B-144 by the TV guide pull request, so this task uses T-154 and B-146.
+No dependency on other open tasks. IDs: the next free IDs on `dev` (2026-12-10) are T-221 and B-220 (this task was T-152, then T-154 and B-146 while those were taken on `dev`).
 
 ## Goal
 
@@ -19,7 +19,7 @@ The subtitle language can be any language the subtitle services offer, without c
 - `PlayerScreen.kt`: the subtitle search panel uses `AppSettings.subSearchLangs()` (one line).
 - `SettingsExtra.kt`: the language rows and the switch.
 - `SettingsResetLogic.kt`: the new keys belong to the audio and subtitle reset group.
-- `DictT154.kt`, `Lang.kt`: German keys with English text.
+- `DictT221.kt`, `Lang.kt`: German keys with English text.
 
 ## Not changed
 
@@ -44,7 +44,7 @@ The subtitle language can be any language the subtitle services offer, without c
 
 ## Test results
 
-- `SubLangLogicTest`, `SubSearchLogicTest` run locally with kotlinc 2.2.10 + JUnit 4: 16 passed.
+- `SubLangLogicTest`, `SubSearchLogicTest` run locally with kotlinc 2.2.10 + JUnit 4: 20 passed (after the merge of dev on 2026-12-10).
 - Gradle build and unit tests: by the pull request's CI. Not device tested.
 
 ## Status
