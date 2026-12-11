@@ -1928,9 +1928,6 @@ private fun ApiKeysPage(ctx: Context) {
     var sdKey by remember { mutableStateOf(Config.SD_KEY) }
     var osStatus by remember { mutableStateOf("") }
     var sdStatus by remember { mutableStateOf("") }
-    // T-222: TheSportsDB key for EuroLeague and EuroCup in the sports area
-    var tsdbKey by remember { mutableStateOf(Config.TSDB_KEY) }
-    var tsdbStatus by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     // T-211: MDBList key, own file and own buttons (never part of "ipvio_keys", the phone page or the backup)
     MdbListApi.init(ctx)
@@ -1969,11 +1966,6 @@ private fun ApiKeysPage(ctx: Context) {
     Hint("Kostenlos unter subdl.com > Konto > API. Im Player unter „Audio & Untertitel“ > „Untertitel online suchen“ werden beide Dienste gefragt.")
     if (sdStatus.isNotBlank()) Text(sdStatus, color = if (sdStatus == "Schlüssel gültig") Accent2 else DS.Warning, fontSize = 16.sp)
 
-    SectionTitle("TheSportsDB (Euroleague und Eurocup)")
-    Field(tsdbKey, { tsdbKey = it; tsdbStatus = "" }, "TheSportsDB API-Schlüssel")
-    Hint("Für Euroleague und Eurocup im Sportbereich. Ohne eigenen Schlüssel nutzt die App den öffentlichen Testschlüssel: wenige Spiele pro Tag und keine Tabelle. Einen eigenen Schlüssel gibt es bei thesportsdb.com (kostenpflichtig).")
-    if (tsdbStatus.isNotBlank()) Text(tsdbStatus, color = if (tsdbStatus == "Schlüssel gültig") Accent2 else DS.Warning, fontSize = 16.sp)
-
     // T-211 (B-206): MDBList key; saving or removing it does not change the TMDB or OMDb keys
     SectionTitle("MDBList (weitere Wertungen)")
     Field(mdbKey, { mdbKey = it; mdbStatus = "" }, "MDBList API-Schlüssel", password = true)
@@ -2004,21 +1996,18 @@ private fun ApiKeysPage(ctx: Context) {
             busy = true
             Config.save(ctx, tmdb, omdb)
             Config.saveSubs(ctx, osKey, sdKey)
-            Config.saveTsdb(ctx, tsdbKey)
-            tmdb = Config.ownTmdb(ctx); omdb = Config.ownOmdb(ctx); osKey = Config.OS_KEY; sdKey = Config.SD_KEY; tsdbKey = Config.TSDB_KEY
+            tmdb = Config.ownTmdb(ctx); omdb = Config.ownOmdb(ctx); osKey = Config.OS_KEY; sdKey = Config.SD_KEY
             scope.launch {
                 tmdbStatus = if (tmdb.isEmpty()) "" else KeyCheck.tmdb(tmdb) ?: "Schlüssel gültig"
                 omdbStatus = if (omdb.isEmpty()) "" else KeyCheck.omdb(omdb) ?: "Schlüssel gültig"
                 osStatus = if (osKey.isEmpty()) "" else KeyCheck.openSubtitles(osKey) ?: "Schlüssel gültig"
                 sdStatus = if (sdKey.isEmpty()) "" else KeyCheck.subdl(sdKey) ?: "Schlüssel gültig"
-                tsdbStatus = if (tsdbKey.isEmpty()) "" else KeyCheck.theSportsDb(tsdbKey) ?: "Schlüssel gültig"
                 busy = false
             }
         }
-        if (tmdb.isNotEmpty() || omdb.isNotEmpty() || osKey.isNotEmpty() || sdKey.isNotEmpty() || tsdbKey.isNotEmpty() || MdbListApi.hasKey) ConfirmPill("Schlüssel entfernen") {
+        if (tmdb.isNotEmpty() || omdb.isNotEmpty() || osKey.isNotEmpty() || sdKey.isNotEmpty() || MdbListApi.hasKey) ConfirmPill("Schlüssel entfernen") {
             tmdb = ""; omdb = ""; tmdbStatus = ""; omdbStatus = ""; Config.save(ctx, "", "")
             osKey = ""; sdKey = ""; osStatus = ""; sdStatus = ""; Config.saveSubs(ctx, "", "")
-            tsdbKey = ""; tsdbStatus = ""; Config.saveTsdb(ctx, "")
             // T-211: "remove keys" also removes the MDBList key
             mdbKey = ""; mdbStatus = ""; MdbListApi.clearKey(ctx)
         }

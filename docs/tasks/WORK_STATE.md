@@ -1,10 +1,3 @@
-## UPDATE 2026-12-10 - T-222 EuroLeague and EuroCup (TheSportsDB)
-
-- Done: T-222 on branch `claude/project-thread-4ax8b2` in the fork kallle4420/ipvio-stream-epg (upstream `dev` 2670a05 + 1 commit). Fixtures, results and a calculated table from TheSportsDB; no top scorers (TheSportsDB has no such list). Register B-221, TESTING T50.
-- Tests: `SportTsdbLogicTest` 13/13 with kotlinc 2.0.21; Gradle and device not run. TheSportsDB answers unverified (host blocked here).
-- IDs: T-221/B-220 are taken by the subtitle languages branch (not yet upstream). Check the highest T-/B- on upstream `dev` again before an upstream PR.
-- Next: CI build in the fork, device test by the fork owner; approval for the new key `thesportsdb` in `ipvio_keys` before an upstream PR.
-
 ## UPDATE 2026-12-10 - T-218 to T-220 (settings tabs, phone API keys, banner shade)
 
 - Done: T-218 settings tab row scrolls at once (B-217); T-219 API keys on the phone remote under Setup (B-218, SECURITY item 18); T-220 reading shade behind the banner text (B-219, DESIGN.md 4.6). Branch `claude/laughing-cori-nz4cc2` from `dev` after PR #303.

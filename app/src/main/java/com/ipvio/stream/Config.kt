@@ -15,9 +15,6 @@ import androidx.compose.runtime.setValue
  *   OpenSubtitles https://www.opensubtitles.com/consumers – online subtitle search in the player
  *   SubDL         https://subdl.com/panel/api              – online subtitle search in the player
  *
- *   TheSportsDB   https://www.thesportsdb.com              – EuroLeague and EuroCup in the sports area (T-222);
- *                 without an own key the public test key is used, which returns very little
- *
  * Intro/credits times come from TheIntroDB, which needs no key for reading.
  * Without keys the app works normally and only hides the extra information.
  */
@@ -47,7 +44,6 @@ object Config {
         val o = clean(p.getString("omdb", "").orEmpty())
         if (t.isNotEmpty()) { TMDB_KEY = t; tmdbOwn = true }
         if (o.isNotEmpty()) { OMDB_KEY = o; omdbOwn = true }
-        TSDB_KEY = clean(p.getString("thesportsdb", "").orEmpty())
     }
 
     /** Stores the entered keys; empty = remove key (then secrets.properties applies again if present). */
@@ -75,15 +71,6 @@ object Config {
     fun saveSubs(c: Context, os: String, sd: String) {
         OS_KEY = SubSearchLogic.cleanKey(os); SD_KEY = SubSearchLogic.cleanKey(sd)
         prefs(c).edit().putString("opensubtitles", OS_KEY).putString("subdl", SD_KEY).apply()
-    }
-
-    /** T-222: own TheSportsDB key (sports area, EuroLeague and EuroCup); empty = the public test key is used ([SportTsdbLogic.FREE_KEY]). */
-    @Volatile var TSDB_KEY: String = ""
-        private set
-
-    fun saveTsdb(c: Context, key: String) {
-        TSDB_KEY = clean(key)
-        prefs(c).edit().putString("thesportsdb", TSDB_KEY).apply()
     }
 
     /**
@@ -115,12 +102,6 @@ object KeyCheck {
 
     suspend fun openSubtitles(key: String): String? = SubSearch.checkOs(key)
     suspend fun subdl(key: String): String? = SubSearch.checkSd(key)
-
-    /** T-222: a valid key answers the league lookup with a "leagues" list (format **unverified** against the live service). */
-    suspend fun theSportsDb(key: String): String? =
-        check("https://www.thesportsdb.com/api/v1/json/" + Config.clean(key) + "/lookupleague.php?id=" + SportTsdbLogic.EUROLEAGUE) { code, body ->
-            if (code == 200 && body.contains("\"leagues\"") && !body.contains("\"leagues\":null")) null else if (code == 401 || code == 403 || code == 404 || code == 200) "Schlüssel ungültig" else "Fehler $code"
-        }
 
     private suspend fun check(url: String, eval: (Int, String) -> String?): String? =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

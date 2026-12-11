@@ -14,7 +14,6 @@ C4Context
   System_Ext(provider, "Playlist provider", "Xtream, Stalker/Ministra portal or M3U source; chosen by the user")
   System_Ext(meta, "TMDB / OMDb", "Metadata; only with the user's own API keys")
   System_Ext(espn, "ESPN", "Data for the sports hub")
-  System_Ext(tsdb, "TheSportsDB", "EuroLeague and EuroCup (T-222)")
   System_Ext(github, "GitHub Releases", "App updates")
   System_Ext(lists, "Letterboxd / MAL / Trakt", "Source for list import")
   System_Ext(drive, "Google Drive", "Planned for 1.4 (LiveSync). Not in the code since 1.2")
