@@ -1,3 +1,7 @@
+## HANDOFF 2026-12-11 - T-223 EuroLeague and EuroCup (fork)
+
+Branch `claude/project-thread-6gq7ex` in the fork, PR into fork `main` (the fork has no `dev`). Task file `docs/tasks/T-223-euroleague-eurocup-feed.md`, register B-223, TESTING T51. JVM test 14/14 run with kotlinc; Gradle not run here. Not device tested. Open: box score from the statistics address, league table, consent text naming the new source.
+
 ## HANDOFF 2026-12-08 (2) - translation errors of the pre-release check
 
 Update 2026-12-07 (release 1.5.6 prepared on `claude/gracious-goldberg-l3yqsi`): #235 and #236 merged into `dev`; version 1.5.6 (code 22), CHANGELOG section, `docs/release-notes/v1.5.6.md`. Fixed DictAudio/DictNlAudio/DictPlAudio registration (Lang.kt), B-106 entry. Open by maintainer decision: about 609 translation gaps (English/German text in other languages) reported by pre-release-check; translation comes later. Not device tested. Next: PR into `dev`, then `dev` to `main` merge commit.
