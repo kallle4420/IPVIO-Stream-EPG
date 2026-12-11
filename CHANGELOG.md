@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sports (T-223, B-223): EuroLeague and EuroCup in the sports area, from the public EuroLeague game feed (no key). Games, live scores with quarter and clock, quarter scores in the Match Center, team crests; 20 s refresh while a game is live or starts within 10 minutes, otherwise the normal interval. Both leagues are on by default under Basketball. No table, top scorers, team pages or box score for these leagues. Feed field names unverified, not compiled with Gradle here, not device tested
+
 ## 1.5.6 (versionCode 22)
 
 - Series detail (B-135): season tabs show the episode count and progress; one "Gesehen" choice; playback options behind one button; episode rows show the season; a short count line above the episodes. Not compiled or device tested
